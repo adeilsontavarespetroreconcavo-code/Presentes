@@ -1,222 +1,389 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-br">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lista de Presentes - 79 Anos</title>
-
-<style>
-body{
-  margin:0;
-  background:#f7faf7;
-  font-family:Arial;
-  display:flex;
-  justify-content:center;
-}
-
-.story{
-  width:100%;
-  max-width:430px;
-  aspect-ratio:9/16;
-  overflow-y:auto;
-  padding:16px;
-}
-
-h1{
-  text-align:center;
-  color:#3c6f4b;
-}
-
-.card{
-  background:#fff;
-  border-radius:20px;
-  padding:16px;
-  margin-bottom:16px;
-  text-align:center;
-  box-shadow:0 8px 20px rgba(0,0,0,.08);
-}
-
-.stock{
-  font-weight:bold;
-  color:#ebc952;
-  margin-bottom:6px;
-}
-
-.card img{
-  width:100%;
-  max-height:220px;
-  object-fit:contain;
-}
-
-.price{
-  display:block;
-  font-size:18px;
-  color:#3c6f4b;
-  margin:10px 0;
-}
-
-button{
-  width:100%;
-  padding:12px;
-  border:none;
-  border-radius:30px;
-  background:#3c6f4b;
-  color:white;
-  font-size:16px;
-  cursor:pointer;
-}
-
-button:disabled{
-  opacity:.6;
-  cursor:not-allowed;
-}
-
-.copied{
-  display:none;
-  color:#a4bc96;
-  margin-top:6px;
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petro Poços</title>
+    <style>
+        :root { --primary: #004d26; --bg: #f0f2f5; --text: #333; --white: #ffffff; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; color: var(--text); }
+        header { background: var(--primary); color: white; padding: 15px; text-align: center; font-weight: bold; font-size: 1.2em; position: sticky; top: 0; z-index: 100; }
+        .container { max-width: 500px; margin: 0 auto; padding: 15px; }
+        .screen { display: none; }
+        .active { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); margin-bottom: 20px; position: relative; }
+        .logo-box { text-align: center; margin-bottom: 20px; }
+        .logo-box img { max-width: 150px; height: auto; border-radius: 8px; }
+        label { display: block; font-weight: bold; font-size: 0.85em; color: var(--primary); margin: 10px 0 5px 0; text-transform: uppercase; }
+        .section-title { background: #e8f5e9; color: var(--primary); padding: 8px 12px; border-radius: 6px; font-weight: bold; margin: 20px 0 10px 0; border-left: 4px solid var(--primary); }
+        input, select, textarea { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 1em; background: #fafafa; outline: none; }
+        .row { display: flex; gap: 10px; }
+        .col { flex: 1; }
+        button { width: 100%; padding: 16px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; font-size: 1em; transition: 0.2s; margin-top: 10px; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-outline { background: white; border: 2px solid var(--primary); color: var(--primary); }
+        .btn-whatsapp { background: #25d366; color: white; border: none; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-pdf { background: #d32f2f; color: white; border: none; margin-bottom: 15px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-delete-small { position: absolute; right: 15px; top: 50%; transform: translateY(-50%); background: #ff4d4d; color: white; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .view-content { background: #fff; padding: 15px; border-radius: 8px; border-left: 5px solid var(--primary); line-height: 1.6; font-size: 0.9em; margin-bottom: 15px; }
+        .view-item { margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+        .view-item b { color: var(--primary); display: block; font-size: 0.8em; text-transform: uppercase; }
+        @media print { header, button, .btn-delete-small, #areaBotoesLeitura, hr, .no-print { display: none !important; } .container { max-width: 100%; padding: 0; } .card { box-shadow: none; border: none; } body { background: white; } }
+    </style>
 </head>
-
 <body>
 
-<div class="story">
-<h1>Lista de Presentes</h1>
+<header id="mainHeader">PETRO POÇOS</header>
 
-<!-- ITENS -->
-<div class="card" data-id="1" data-price="69.90">
-<h2>Perfume Coffee Woman</h2>
-<p class="stock"></p>
-<img src="images/perfume1.png">
-<span class="price">R$ 69,90</span>
-<button onclick="presentear(this)">🎁 Presentear</button>
-<p class="copied">Pagamento copiado</p>
+<div class="container">
+    <div id="screenLogin" class="screen active">
+        <div class="logo-box">
+            <img src="PSdigital.png" alt="Logo" onerror="this.src='https://via.placeholder.com/150?text=PS+Digital'">
+            <h2 style="color: var(--primary);">Login</h2>
+        </div>
+        <div class="card">
+            <input type="text" id="loginUser" placeholder="Usuário">
+            <input type="password" id="loginPass" placeholder="Senha" style="margin-top:10px">
+            <button class="btn-primary" onclick="realizarLogin()">ENTRAR</button>
+            <p onclick="resetAcesso()" style="text-align:center; font-size:0.7em; color:#999; cursor:pointer; margin-top:15px;">Resetar para Padrão</p>
+        </div>
+    </div>
+
+    <div id="screenMenu" class="screen">
+    <button class="btn-primary" onclick="changeScreen('screenNovaPS', 'NOVA PS')">NOVA PASSAGEM (PS)</button>
+    <button class="btn-outline" onclick="abrirLeituraRascunho()">VER RASCUNHO SALVO</button>
+    <button class="btn-outline" onclick="loadEnviadas()">HISTÓRICO (ENVIADAS)</button>
+    
+    <button class="btn-outline" onclick="changeScreen('screenConfig', 'AJUSTES DE ACESSO')" style="margin-top:20px; color:#666; font-size:0.8em;">
+        ⚙️ ALTERAR LOGIN/SENHA
+    </button>
+    
+    <hr style="margin: 15px 0; border: 0; border-top: 1px solid #eee;">
+    
+    <button class="btn-outline" onclick="logout()" style="border-color:#d32f2f; color:#d32f2f;">SAIR</button>
 </div>
 
-<div class="card" data-id="2" data-price="89.90">
-<h2>Kit Banho Avon</h2>
-<p class="stock"></p>
-<img src="images/perfume2.png">
-<span class="price">R$ 89,90</span>
-<button onclick="presentear(this)">🎁 Presentear</button>
-<p class="copied">Pagamento copiado</p>
+<div id="screenConfig" class="screen">
+    <div class="card">
+        <h3 style="text-align:center; color: var(--primary);">Alterar Dados de Acesso</h3>
+        
+        <label>Novo Usuário</label>
+        <input type="text" id="newUsername" placeholder="Ex: Petro">
+        
+        <label style="margin-top:10px; display:block;">Nova Senha</label>
+        <input type="password" id="newPassword" placeholder="Digite a nova senha">
+        
+        <button class="btn-primary" onclick="salvarNovoAcesso()" style="margin-top:20px;">SALVAR ALTERAÇÕES</button>
+        <button class="btn-outline" onclick="changeScreen('screenMenu', 'PS DIGITAL')" style="margin-top:10px;">VOLTAR</button>
+    </div>
 </div>
 
-<div class="card" data-id="3" data-price="69.90">
-<h2>Blusa 01</h2>
-<p class="stock"></p>
-<img src="images/perfume3.png">
-<span class="price">R$ 69,90</span>
-<button onclick="presentear(this)">🎁 Presentear</button>
-<p class="copied">Pagamento copiado</p>
-</div>
+    <div id="screenNovaPS" class="screen">
+        <div class="card">
+            <div class="section-title">01 - Identificação</div>
+            <label>Seu Nome</label><input type="text" id="psNome" placeholder="Digite seu nome">
+            <label>Localidade</label>
+            <select id="psLocal"><option value="Bahia">Bahia</option><option value="Potiguar">Potiguar</option></select>
+            <label>Data do Relatório</label><input type="date" id="psDataRel">
+            <div class="row">
+                <div class="col"><label>Início Período</label><input type="date" id="dataInicio"></div>
+                <div class="col"><label>Fim Período</label><input type="date" id="dataFim"></div>
+            </div>
 
-<div class="card" data-id="4" data-price="89.90">
-<h2>Kit Egeo</h2>
-<p class="stock"></p>
-<img src="images/perfume4.png">
-<span class="price">R$ 89,90</span>
-<button onclick="presentear(this)">🎁 Presentear</button>
-<p class="copied">Pagamento copiado</p>
-</div>
+            <div class="section-title">02 - Checklists</div>
+            <div class="row">
+                <div class="col"><label>Realizados</label><input type="number" id="checkReal" value="0"></div>
+                <div class="col"><label>Pendentes</label><input type="number" id="checkPend" value="0"></div>
+            </div>
+            <label>Descrição das Pendências</label><textarea id="checkNomesPend" rows="2" placeholder="Ex: ASB-0001"></textarea>
 
-<div class="card" data-id="5" data-price="69.90">
-<h2>Perfume Glamour</h2>
-<p class="stock"></p>
-<img src="images/perfume8.png">
-<span class="price">R$ 69,90</span>
-<button onclick="presentear(this)">🎁 Presentear</button>
-<p class="copied">Pagamento copiado</p>
-</div>
+            <div class="section-title">03 - Falhas e Ocorrências</div>
+            <div class="row">
+                <div class="col"><label>Acomp.</label><input type="number" id="totalAcomp" value="0"></div>
+                <div class="col"><label>Novas</label><input type="number" id="totalNovas" value="0"></div>
+            </div>
+            <label>Relato de Falhas</label><textarea id="falhasDesc" rows="3"></textarea>
+            
+            <div class="section-title">04 - Outros Recursos</div>
+            <label>Total Nomenclaturas</label><input type="number" id="nomTotal" value="0">
+            <label>Descrição Nomenclaturas</label><textarea id="nomDesc" rows="2"></textarea>
+            
+            <label>Total PT's Liberadas</label><input type="number" id="ptTotal" value="0">
+            <label>Informações das PT's</label><textarea id="ptDesc" rows="2"></textarea>
+           
+            <div class="section-title">05 - Teste de DHSV</div>
+            <div class="row">
+                <div class="col">
+                    <label>Realizados (DHSV)</label>
+                    <input type="number" id="checkRealDHSV" value="0" oninput="gerarCamposDHSV()">
+                </div>               
+            </div>
+            <div id="containerDHSV"></div> <label>Descrição do teste DHSV</label><textarea id="dhsvDesc" rows="2" placeholder="Notas adicionais..."></textarea>
 
-<div class="card" data-id="6" data-price="69.90">
-<h2>Perfume Linda</h2>
-<p class="stock"></p>
-<img src="images/perfume9.png">
-<span class="price">R$ 69,90</span>
-<button onclick="presentear(this)">🎁 Presentear</button>
-<p class="copied">Pagamento copiado</p>
-</div>
+            <div class="section-title">06 - Observações</div>
+            <label>Outras Informações</label><textarea id="infoOutros" rows="2" placeholder="Observações adicionais..."></textarea>
 
-<div class="card" data-id="7" data-price="69.90">
-<h2>Perfume Liz Flora</h2>
-<p class="stock"></p>
-<img src="images/perfume10.png">
-<span class="price">R$ 69,90</span>
-<button onclick="presentear(this)">🎁 Presentear</button>
-<p class="copied">Pagamento copiado</p>
-</div>
+            <button class="btn-primary" onclick="salvarRascunho()">SALVAR E REVISAR</button>
+            <button class="btn-outline" onclick="changeScreen('screenMenu', 'PS DIGITAL')">CANCELAR</button>
+        </div>
+    </div>
 
-<div class="card" data-id="8" data-price="69.90">
-<h2>Perfume Una</h2>
-<p class="stock"></p>
-<img src="images/perfume12.png">
-<span class="price">R$ 69,90</span>
-<button onclick="presentear(this)">🎁 Presentear</button>
-<p class="copied">Pagamento copiado</p>
-</div>
+    <div id="screenLeitura" class="screen">
+        <div class="card">
+            <h3 id="tituloLeitura" class="no-print">Detalhes da Passagem</h3>
+            <button class="btn-whatsapp no-print" onclick="copiarParaWhatsapp()">📋 COPIAR PARA WHATSAPP</button>
+            <button class="btn-pdf no-print" onclick="window.print()">📄 SALVAR EM PDF</button>
+            
+            <div id="conteudoLeitura" class="view-content"></div>
+            
+            <div id="areaBotoesLeitura" class="no-print">
+                <button class="btn-primary" onclick="confirmarEnvio()">CONFIRMAR E FINALIZAR</button>
+                <button class="btn-outline" onclick="changeScreen('screenNovaPS', 'EDITAR PS')">VOLTAR E EDITAR</button>
+            </div>
+            <button class="btn-outline no-print" onclick="changeScreen('screenMenu', 'PS DIGITAL')" id="btnVoltarMenu" style="display:none">VOLTAR AO MENU</button>
+        </div>
+    </div>
 
+    <div id="screenHistorico" class="screen">
+        <h3>Histórico de Enviadas</h3>
+        <div id="listaHistorico"></div>
+        <button class="btn-outline" onclick="changeScreen('screenMenu', 'PS DIGITAL')">VOLTAR</button>
+    </div>
 </div>
 
 <script>
-const PIX_6990="00020126330014BR.GOV.BCB.PIX011106299059400520400005303986540569.905802BR5925Tarcilia Elvercia Tavares6007Mossoro62070503***6304B10B";
-const PIX_8990="00020126330014BR.GOV.BCB.PIX011106299059400520400005303986540589.905802BR5925Tarcilia Elvercia Tavares6007Mossoro62070503***63044ED2";
+let rascunhoAtivo = null;
+window.dbNuvem = [];
+const URL_API = "https://script.google.com/macros/s/AKfycbwTmYMCNv7NmwNPD8WUEJHnRjycO-bazhw5NuK-HMQSymOV0HNP7LiwdAJ5wZ2tG1wOOQ/exec"; 
 
-const MAX=7;
-let lock=false;
-
-document.querySelectorAll(".card").forEach(card=>{
-let id=card.dataset.id;
-let stock=localStorage.getItem(id);
-if(stock===null){
-localStorage.setItem(id,MAX);
-stock=MAX;
-}
-atualizar(card,parseInt(stock));
-});
-
-function presentear(btn){
-if(lock) return;
-lock=true;
-
-const card=btn.closest(".card");
-const id=card.dataset.id;
-const price=card.dataset.price;
-
-let stock=parseInt(localStorage.getItem(id));
-if(stock<=0){lock=false;return;}
-
-const pix=(price==="89.90")?PIX_8990:PIX_6990;
-navigator.clipboard.writeText(pix);
-
-stock--;
-localStorage.setItem(id,stock);
-atualizar(card,stock);
-
-const msg=card.querySelector(".copied");
-msg.style.display="block";
-
-setTimeout(()=>{
-msg.style.display="none";
-lock=false;
-},1500);
+// Formata data de YYYY-MM-DD para DD/MM/YYYY
+function formatarDataBR(dataStr) {
+    if (!dataStr) return "---";
+    const partes = dataStr.split('T')[0].split('-');
+    if(partes.length < 3) return dataStr;
+    return `${partes[2]}/${partes[1]}/${partes[0]}`;
 }
 
-function atualizar(card,stock){
-const txt=card.querySelector(".stock");
-const btn=card.querySelector("button");
+function changeScreen(id, title) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if(title) document.getElementById('mainHeader').innerText = title;
+    window.scrollTo(0,0);
+}
 
-if(stock>0){
-txt.innerText=`Restam ${stock}`;
-}else{
-txt.innerText="Item esgotado";
-txt.style.color="red";
-btn.disabled=true;
-btn.innerText="Esgotado";
+function gerarCamposDHSV() {
+    const qtd = parseInt(document.getElementById('checkRealDHSV').value) || 0;
+    const container = document.getElementById('containerDHSV');
+    container.innerHTML = "";
+    for (let i = 1; i <= qtd; i++) {
+        const div = document.createElement('div');
+        div.className = 'row';
+        div.style.marginBottom = "10px";
+        div.innerHTML = `
+            <div class="col" style="flex: 2;">
+                <label>Poço ${i}</label>
+                <input type="text" class="dhsv-poco" placeholder="Nome do Poço">
+            </div>
+            <div class="col" style="flex: 1;">
+                <label>Status</label>
+                <select class="dhsv-status">
+                    <option value="Sim">Sim</option>
+                    <option value="Não">Não</option>
+                </select>
+            </div>`;
+        container.appendChild(div);
+    }
 }
+
+function salvarRascunho() {
+    // Coleta dados dinâmicos dos poços DHSV
+    const nomes = Array.from(document.querySelectorAll('.dhsv-poco')).map(i => i.value || "?");
+    const status = Array.from(document.querySelectorAll('.dhsv-status')).map(s => s.value);
+    const listaDHSV = nomes.map((n, i) => `${n} (${status[i]})`).join(" | ");
+
+    rascunhoAtivo = {
+        id: Date.now().toString(),
+        nome: document.getElementById('psNome').value,
+        local: document.getElementById('psLocal').value,
+        dataRel: document.getElementById('psDataRel').value,
+        inicio: document.getElementById('dataInicio').value,
+        fim: document.getElementById('dataFim').value,
+        checkR: document.getElementById('checkReal').value,
+        checkP: document.getElementById('checkPend').value,
+        checkD: document.getElementById('checkNomesPend').value,
+        acompT: document.getElementById('totalAcomp').value,
+        novasT: document.getElementById('totalNovas').value,
+        falhasD: document.getElementById('falhasDesc').value,
+        nomT: document.getElementById('nomTotal').value,
+        nomD: document.getElementById('nomDesc').value,
+        ptT: document.getElementById('ptTotal').value,
+        ptD: document.getElementById('ptDesc').value,
+        checkReal: document.getElementById('checkRealDHSV').value, // Qtd DHSV
+        checkNomesPend: listaDHSV,                                 // Lista de Poços
+        notasDHSV: document.getElementById('dhsvDesc').value,      // Notas DHSV
+        outros: document.getElementById('infoOutros').value
+    };
+    abrirLeitura(rascunhoAtivo, true);
 }
+
+function abrirLeitura(dados, modoEnvio) {
+    rascunhoAtivo = dados;
+    const cont = document.getElementById('conteudoLeitura');
+    cont.innerHTML = `
+        <div class="view-item"><b>Colaborador</b>${dados.nome || '-'}</div>
+        <div class="view-item"><b>Data Relatório</b>${formatarDataBR(dados.dataRel)}</div>
+        <div class="view-item"><b>Período</b>${formatarDataBR(dados.inicio)} a ${formatarDataBR(dados.fim)}</div>
+        
+        <div class="section-title">Checklists</div>
+        <div class="view-item"><b>Realizados / Pendentes</b>${dados.checkR} / ${dados.checkP}</div>
+        <div class="view-item"><b>Descrição Pendências</b>${dados.checkD || 'Nenhuma'}</div>
+
+        <div class="section-title">Teste DHSV</div>
+        <div class="view-item"><b>Quantidade</b>${dados.checkReal || '0'}</div>
+        <div class="view-item"><b>Poços</b>${dados.checkNomesPend || '-'}</div>
+        <div class="view-item"><b>Notas DHSV</b>${dados.notasDHSV || '-'}</div>
+
+        <div class="section-title">Observações Gerais</div>
+        <div class="view-item"><b>Outros</b>${dados.outros || '-'}</div>
+    `;
+    document.getElementById('areaBotoesLeitura').style.display = modoEnvio ? 'block' : 'none';
+    document.getElementById('btnVoltarMenu').style.display = modoEnvio ? 'none' : 'block';
+    changeScreen('screenLeitura', modoEnvio ? 'REVISAR' : 'DETALHES');
+}
+
+function copiarParaWhatsapp() {
+    const d = rascunhoAtivo;
+    if(!d) {
+        alert("Erro: Nenhum dado encontrado para copiar.");
+        return;
+    }
+
+    // Montando o texto com TODAS as informações do formulário
+    const texto = `*01-PASSAGEM DE SERVIÇO - PETRO POÇOS*\n\n` +
+        `👤 *Colaborador:* ${d.nome || '-'}\n` +
+        `📍 *Local:* ${d.local || '-'}\n` +
+        `📅 *Data Relatório:* ${formatarDataBR(d.dataRel)}\n` +
+        `⏰ *Período:* ${d.inicio || '00:00'} às ${d.fim || '00:00'}\n\n` +
+
+        `*02 - CHECKLIST POÇOS*\n` +
+        `✅ Realizadas: ${d.checkR || 0}\n` +
+        `⏳ Pendentes: ${d.checkP || 0}\n` +
+        `📝 Descrição: ${d.checkD || '-'}\n\n` +
+
+        `*03 - ACOMPANHAMENTO*\n` +
+        `📊 Total Acomp.: ${d.acompT || 0}\n` +
+        `🆕 Total Novas: ${d.novasT || 0}\n\n` +
+
+        `*03A - NOVAS FALHAS DE CSB*\n` +
+        `⚠️ Descrição: ${d.falhasD || 'Nenhuma'}\n\n` +
+
+        `*04 - NOMEN / PT*\n` +
+        `📋 Nomenclaturas Total: ${d.nomT || 0} (${d.nomD || '-'})\n` +
+        `🛠️ PT Total: ${d.ptT || 0} (${d.ptD || '-'})\n\n` +
+
+        `*05 - TESTE DE DHSV*\n` +
+        `🧪 Qtd Realizada: ${d.checkReal || 0}\n` +
+        `🔍 Detalhes: ${d.checkNomesPend || '-'}\n` +
+        `📝 Notas DHSV: ${d.notasDHSV || '-'}\n\n` +
+
+        `*06 - OBSERVAÇÕES*\n` +
+        `ℹ️ ${d.outros || '-'}`;
+
+    // Copia para a área de transferência
+    navigator.clipboard.writeText(texto).then(() => {
+        alert("✅ Relatório COMPLETO copiado!\n\nAgora cole no grupo do WhatsApp.");
+        
+        // Volta para o Menu Principal e não desloga
+        changeScreen('screenMenu', 'PS DIGITAL');
+        
+        // Limpa o rascunho para a próxima
+        rascunhoAtivo = null; 
+    }).catch(err => {
+        alert("Erro ao copiar: " + err);
+    });
+}
+
+function confirmarEnvio() {
+    const btn = document.querySelector("#areaBotoesLeitura .btn-primary");
+    btn.innerText = "ENVIANDO...";
+    btn.disabled = true;
+
+    fetch(URL_API, { method: 'POST', mode: 'no-cors', body: JSON.stringify(rascunhoAtivo) })
+    .then(() => { 
+        alert("✅ Dados salvos na planilha!"); 
+        // AQUI ESTÁ O SEGREDO: Mudamos o texto do botão em vez de dar reload
+        btn.innerText = "✓ SALVO COM SUCESSO";
+        btn.style.backgroundColor = "#28a745"; // Fica verde
+    })
+    .catch(() => {
+        alert("Erro ao conectar.");
+        btn.innerText = "CONFIRMAR E FINALIZAR";
+        btn.disabled = false;
+    });
+}
+
+// Funções de Login e Histórico permanecem as mesmas
+function realizarLogin() {
+    const u = document.getElementById('loginUser').value;
+    const p = document.getElementById('loginPass').value;
+    const su = localStorage.getItem('userLogin') || 'Petro';
+    const sp = localStorage.getItem('userPass') || '@1234';
+    if (u === su && p === sp) { changeScreen('screenMenu', 'PS DIGITAL'); } 
+    else { alert("Acesso incorreto!"); }
+}
+
+function loadEnviadas() { 
+    changeScreen('screenHistorico', 'HISTÓRICO');
+    const lista = document.getElementById('listaHistorico');
+    lista.innerHTML = "Buscando...";
+
+    fetch(URL_API).then(res => res.json()).then(dados => {
+        window.dbNuvem = dados;
+        lista.innerHTML = "";
+        dados.reverse().forEach(ps => {
+            const item = document.createElement('div');
+            item.className = 'card';
+            // Adicionado display flex para alinhar o texto e o botão
+            item.style.display = "flex";
+            item.style.justifyContent = "space-between";
+            item.style.alignItems = "center";
+
+            item.innerHTML = `
+                <div onclick="abrirPeloId('${ps.id}')" style="cursor:pointer; flex: 1;">
+                    <b>${ps.nome}</b> - ${formatarDataBR(ps.dataRel)}
+                </div>
+                <button class="btn-delete-small" onclick="excluirPS('${ps.id}')" style="position:static; transform:none;">
+                    🗑️
+                </button>`;
+            lista.appendChild(item);
+        });
+    });
+}
+
+function abrirPeloId(id) {
+    const ps = window.dbNuvem.find(i => i.id == id);
+    if(ps) abrirLeitura(ps, false);
+}
+function excluirPS(id) {
+    // Impede que abra os detalhes da PS ao clicar no botão de excluir
+    if (event) event.stopPropagation();
+
+    if (confirm("Deseja excluir este registro da planilha?")) {
+        fetch(URL_API, {
+            method: 'POST',
+            mode: 'no-cors',
+            body: JSON.stringify({ action: "delete", id: id })
+        }).then(() => {
+            alert("Solicitação de exclusão enviada!");
+            // Ajustado para o nome da sua função atual
+            setTimeout(loadEnviadas, 1500); 
+        });
+    }
+}
+function logout() { location.reload(); }
+function resetAcesso() { localStorage.clear(); location.reload(); }
+function abrirLeituraRascunho() { if(rascunhoAtivo) abrirLeitura(rascunhoAtivo, true); else alert("Sem rascunho."); }
 </script>
-
 </body>
 </html>
