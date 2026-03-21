@@ -1,9 +1,9 @@
 const CACHE_NAME = 'ps-digital-v3'; // Suba a versão sempre que mudar o código
 const assets = [
   './',
-  './index.html',     // Mude de index2.html para index.html se renomeou o arquivo
-  './PSdigital.png',
-  './manifest.json'   // IMPORTANTE: Adicione o manifesto aqui
+  'index.html',
+  'PSdigital.png',
+  'manifest.json'
 ];
 
 self.addEventListener('install', event => {
