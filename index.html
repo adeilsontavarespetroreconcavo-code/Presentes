@@ -4,6 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Petro Poços</title>
+    
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#004d26">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="PSdigital.png">
+
     <style>
         :root { --primary: #004d26; --bg: #f0f2f5; --text: #333; --white: #ffffff; }
         body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; color: var(--text); }
@@ -51,33 +58,13 @@
     </div>
 
     <div id="screenMenu" class="screen">
-    <button class="btn-primary" onclick="changeScreen('screenNovaPS', 'NOVA PS')">NOVA PASSAGEM (PS)</button>
-    <button class="btn-outline" onclick="abrirLeituraRascunho()">VER RASCUNHO SALVO</button>
-    <button class="btn-outline" onclick="loadEnviadas()">HISTÓRICO (ENVIADAS)</button>
-    
-    <button class="btn-outline" onclick="changeScreen('screenConfig', 'AJUSTES DE ACESSO')" style="margin-top:20px; color:#666; font-size:0.8em;">
-        ⚙️ ALTERAR LOGIN/SENHA
-    </button>
-    
-    <hr style="margin: 15px 0; border: 0; border-top: 1px solid #eee;">
-    
-    <button class="btn-outline" onclick="logout()" style="border-color:#d32f2f; color:#d32f2f;">SAIR</button>
-</div>
-
-<div id="screenConfig" class="screen">
-    <div class="card">
-        <h3 style="text-align:center; color: var(--primary);">Alterar Dados de Acesso</h3>
-        
-        <label>Novo Usuário</label>
-        <input type="text" id="newUsername" placeholder="Ex: Petro">
-        
-        <label style="margin-top:10px; display:block;">Nova Senha</label>
-        <input type="password" id="newPassword" placeholder="Digite a nova senha">
-        
-        <button class="btn-primary" onclick="salvarNovoAcesso()" style="margin-top:20px;">SALVAR ALTERAÇÕES</button>
-        <button class="btn-outline" onclick="changeScreen('screenMenu', 'PS DIGITAL')" style="margin-top:10px;">VOLTAR</button>
+        <button class="btn-primary" onclick="changeScreen('screenNovaPS', 'NOVA PS')">NOVA PASSAGEM (PS)</button>
+        <button class="btn-outline" onclick="abrirLeituraRascunho()">VER RASCUNHO SALVO</button>
+        <button class="btn-outline" onclick="loadEnviadas()">HISTÓRICO (ENVIADAS)</button>
+        <button class="btn-outline" onclick="changeScreen('screenConfig', 'AJUSTES DE ACESSO')" style="margin-top:20px; color:#666; font-size:0.8em;">⚙️ ALTERAR LOGIN/SENHA</button>
+        <hr style="margin: 15px 0; border: 0; border-top: 1px solid #eee;">
+        <button class="btn-outline" onclick="logout()" style="border-color:#d32f2f; color:#d32f2f;">SAIR</button>
     </div>
-</div>
 
     <div id="screenNovaPS" class="screen">
         <div class="card">
@@ -119,7 +106,8 @@
                     <input type="number" id="checkRealDHSV" value="0" oninput="gerarCamposDHSV()">
                 </div>               
             </div>
-            <div id="containerDHSV"></div> <label>Descrição do teste DHSV</label><textarea id="dhsvDesc" rows="2" placeholder="Notas adicionais..."></textarea>
+            <div id="containerDHSV"></div> 
+            <label>Descrição do teste DHSV</label><textarea id="dhsvDesc" rows="2" placeholder="Notas adicionais..."></textarea>
 
             <div class="section-title">06 - Observações</div>
             <label>Outras Informações</label><textarea id="infoOutros" rows="2" placeholder="Observações adicionais..."></textarea>
@@ -157,7 +145,15 @@ let rascunhoAtivo = null;
 window.dbNuvem = [];
 const URL_API = "https://script.google.com/macros/s/AKfycbwTmYMCNv7NmwNPD8WUEJHnRjycO-bazhw5NuK-HMQSymOV0HNP7LiwdAJ5wZ2tG1wOOQ/exec"; 
 
-// Formata data de YYYY-MM-DD para DD/MM/YYYY
+// REGISTRO DO SERVICE WORKER (OFFLINE)
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+            .then(reg => console.log('App pronto para uso offline!'))
+            .catch(err => console.error('Erro no Service Worker:', err));
+    });
+}
+
 function formatarDataBR(dataStr) {
     if (!dataStr) return "---";
     const partes = dataStr.split('T')[0].split('-');
@@ -197,7 +193,6 @@ function gerarCamposDHSV() {
 }
 
 function salvarRascunho() {
-    // Coleta dados dinâmicos dos poços DHSV
     const nomes = Array.from(document.querySelectorAll('.dhsv-poco')).map(i => i.value || "?");
     const status = Array.from(document.querySelectorAll('.dhsv-status')).map(s => s.value);
     const listaDHSV = nomes.map((n, i) => `${n} (${status[i]})`).join(" | ");
@@ -219,9 +214,9 @@ function salvarRascunho() {
         nomD: document.getElementById('nomDesc').value,
         ptT: document.getElementById('ptTotal').value,
         ptD: document.getElementById('ptDesc').value,
-        checkReal: document.getElementById('checkRealDHSV').value, // Qtd DHSV
-        checkNomesPend: listaDHSV,                                 // Lista de Poços
-        notasDHSV: document.getElementById('dhsvDesc').value,      // Notas DHSV
+        checkReal: document.getElementById('checkRealDHSV').value,
+        checkNomesPend: listaDHSV,
+        notasDHSV: document.getElementById('dhsvDesc').value,
         outros: document.getElementById('infoOutros').value
     };
     abrirLeitura(rascunhoAtivo, true);
@@ -234,16 +229,13 @@ function abrirLeitura(dados, modoEnvio) {
         <div class="view-item"><b>Colaborador</b>${dados.nome || '-'}</div>
         <div class="view-item"><b>Data Relatório</b>${formatarDataBR(dados.dataRel)}</div>
         <div class="view-item"><b>Período</b>${formatarDataBR(dados.inicio)} a ${formatarDataBR(dados.fim)}</div>
-        
         <div class="section-title">Checklists</div>
         <div class="view-item"><b>Realizados / Pendentes</b>${dados.checkR} / ${dados.checkP}</div>
         <div class="view-item"><b>Descrição Pendências</b>${dados.checkD || 'Nenhuma'}</div>
-
         <div class="section-title">Teste DHSV</div>
         <div class="view-item"><b>Quantidade</b>${dados.checkReal || '0'}</div>
         <div class="view-item"><b>Poços</b>${dados.checkNomesPend || '-'}</div>
         <div class="view-item"><b>Notas DHSV</b>${dados.notasDHSV || '-'}</div>
-
         <div class="section-title">Observações Gerais</div>
         <div class="view-item"><b>Outros</b>${dados.outros || '-'}</div>
     `;
@@ -254,54 +246,37 @@ function abrirLeitura(dados, modoEnvio) {
 
 function copiarParaWhatsapp() {
     const d = rascunhoAtivo;
-    if(!d) {
-        alert("Erro: Nenhum dado encontrado para copiar.");
-        return;
-    }
+    if(!d) return;
 
-    // Montando o texto com TODAS as informações do formulário
     const texto = `*01-PASSAGEM DE SERVIÇO - PETRO POÇOS*\n\n` +
         `👤 *Colaborador:* ${d.nome || '-'}\n` +
         `📍 *Local:* ${d.local || '-'}\n` +
         `📅 *Data Relatório:* ${formatarDataBR(d.dataRel)}\n` +
-        `⏰ *Período:* ${d.inicio || '00:00'} às ${d.fim || '00:00'}\n\n` +
-
+        `⏰ *Período:* ${formatarDataBR(d.inicio)} às ${formatarDataBR(d.fim)}\n\n` +
         `*02 - CHECKLIST POÇOS*\n` +
         `✅ Realizadas: ${d.checkR || 0}\n` +
         `⏳ Pendentes: ${d.checkP || 0}\n` +
         `📝 Descrição: ${d.checkD || '-'}\n\n` +
-
         `*03 - ACOMPANHAMENTO*\n` +
         `📊 Total Acomp.: ${d.acompT || 0}\n` +
         `🆕 Total Novas: ${d.novasT || 0}\n\n` +
-
         `*03A - NOVAS FALHAS DE CSB*\n` +
         `⚠️ Descrição: ${d.falhasD || 'Nenhuma'}\n\n` +
-
         `*04 - NOMEN / PT*\n` +
         `📋 Nomenclaturas Total: ${d.nomT || 0} (${d.nomD || '-'})\n` +
         `🛠️ PT Total: ${d.ptT || 0} (${d.ptD || '-'})\n\n` +
-
         `*05 - TESTE DE DHSV*\n` +
         `🧪 Qtd Realizada: ${d.checkReal || 0}\n` +
         `🔍 Detalhes: ${d.checkNomesPend || '-'}\n` +
         `📝 Notas DHSV: ${d.notasDHSV || '-'}\n\n` +
-
         `*06 - OBSERVAÇÕES*\n` +
         `ℹ️ ${d.outros || '-'}`;
 
-    // Copia para a área de transferência
     navigator.clipboard.writeText(texto).then(() => {
-        alert("✅ Relatório COMPLETO copiado!\n\nAgora cole no grupo do WhatsApp.");
-        
-        // Volta para o Menu Principal e não desloga
+        alert("✅ Relatório COMPLETO copiado!");
         changeScreen('screenMenu', 'PS DIGITAL');
-        
-        // Limpa o rascunho para a próxima
         rascunhoAtivo = null; 
-    }).catch(err => {
-        alert("Erro ao copiar: " + err);
-    });
+    }).catch(err => alert("Erro ao copiar: " + err));
 }
 
 function confirmarEnvio() {
@@ -312,9 +287,8 @@ function confirmarEnvio() {
     fetch(URL_API, { method: 'POST', mode: 'no-cors', body: JSON.stringify(rascunhoAtivo) })
     .then(() => { 
         alert("✅ Dados salvos na planilha!"); 
-        // AQUI ESTÁ O SEGREDO: Mudamos o texto do botão em vez de dar reload
         btn.innerText = "✓ SALVO COM SUCESSO";
-        btn.style.backgroundColor = "#28a745"; // Fica verde
+        btn.style.backgroundColor = "#28a745";
     })
     .catch(() => {
         alert("Erro ao conectar.");
@@ -323,7 +297,6 @@ function confirmarEnvio() {
     });
 }
 
-// Funções de Login e Histórico permanecem as mesmas
 function realizarLogin() {
     const u = document.getElementById('loginUser').value;
     const p = document.getElementById('loginPass').value;
@@ -337,25 +310,20 @@ function loadEnviadas() {
     changeScreen('screenHistorico', 'HISTÓRICO');
     const lista = document.getElementById('listaHistorico');
     lista.innerHTML = "Buscando...";
-
     fetch(URL_API).then(res => res.json()).then(dados => {
         window.dbNuvem = dados;
         lista.innerHTML = "";
         dados.reverse().forEach(ps => {
             const item = document.createElement('div');
             item.className = 'card';
-            // Adicionado display flex para alinhar o texto e o botão
             item.style.display = "flex";
             item.style.justifyContent = "space-between";
             item.style.alignItems = "center";
-
             item.innerHTML = `
                 <div onclick="abrirPeloId('${ps.id}')" style="cursor:pointer; flex: 1;">
                     <b>${ps.nome}</b> - ${formatarDataBR(ps.dataRel)}
                 </div>
-                <button class="btn-delete-small" onclick="excluirPS('${ps.id}')" style="position:static; transform:none;">
-                    🗑️
-                </button>`;
+                <button class="btn-delete-small" onclick="excluirPS('${ps.id}')" style="position:static; transform:none;">🗑️</button>`;
             lista.appendChild(item);
         });
     });
@@ -365,22 +333,21 @@ function abrirPeloId(id) {
     const ps = window.dbNuvem.find(i => i.id == id);
     if(ps) abrirLeitura(ps, false);
 }
-function excluirPS(id) {
-    // Impede que abra os detalhes da PS ao clicar no botão de excluir
-    if (event) event.stopPropagation();
 
-    if (confirm("Deseja excluir este registro da planilha?")) {
+function excluirPS(id) {
+    if (event) event.stopPropagation();
+    if (confirm("Deseja excluir este registro?")) {
         fetch(URL_API, {
             method: 'POST',
             mode: 'no-cors',
             body: JSON.stringify({ action: "delete", id: id })
         }).then(() => {
-            alert("Solicitação de exclusão enviada!");
-            // Ajustado para o nome da sua função atual
+            alert("Exclusão solicitada!");
             setTimeout(loadEnviadas, 1500); 
         });
     }
 }
+
 function logout() { location.reload(); }
 function resetAcesso() { localStorage.clear(); location.reload(); }
 function abrirLeituraRascunho() { if(rascunhoAtivo) abrirLeitura(rascunhoAtivo, true); else alert("Sem rascunho."); }
